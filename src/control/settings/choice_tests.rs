@@ -120,6 +120,9 @@ fn every_choice_key_matches_its_enum_serde_names() {
             "labs.caps_lock_light" => serde_names(&CapsLockLight::ALL),
             "labs.appearance_theme" => serde_names(&AppearanceTheme::ALL),
             "labs.dictation_style_choice" => serde_names(&DictationStyle::ALL),
+            "labs.meeting_audio_format" => {
+                serde_names(&crate::app_settings::MeetingAudioFormat::ALL)
+            }
             "meetings.summaries" => {
                 let all: Vec<_> = MeetingSummaries::ALL
                     .into_iter()

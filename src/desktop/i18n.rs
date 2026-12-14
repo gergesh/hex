@@ -26,6 +26,7 @@ mod clipboard_phrase;
 mod clock;
 mod cohere_v2;
 mod compositor_shortcuts;
+mod compress_meeting_audio;
 mod confirm_cancel;
 mod dictation_menu;
 mod dictation_mic;
@@ -373,6 +374,7 @@ pub(super) fn all_translations() -> impl Iterator<Item = &'static (&'static str,
         .chain(meeting_events::TRANSLATIONS)
         .chain(meeting_tags::TRANSLATIONS)
         .chain(meeting_retranscribe::TRANSLATIONS)
+        .chain(compress_meeting_audio::TRANSLATIONS)
         .chain(rise_and_fall::TRANSLATIONS)
         .chain(voice_remote::TRANSLATIONS)
         .chain(window_refresh::TRANSLATIONS)

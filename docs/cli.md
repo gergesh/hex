@@ -441,7 +441,9 @@ and offer the same two-step confirmation the pane does.
 
 `meetings retranscribe <id> [--language L]` (Labs › Transcribe meetings again,
 `labs.meeting_retranscribe`) transcribes a finished or failed meeting again
-from its saved WAV tracks, in language code `L` (such as `de` or `auto`, one
+from its saved audio tracks (WAV, or FLAC or Opus with Labs › Compress
+meeting audio, decoded back to WAVs beside them for the run and removed
+after), in language code `L` (such as `de` or `auto`, one
 the dictation model offers) or dictation's language, on the model dictation
 has loaded: it runs between dictations and never loads a second copy. It
 answers once the run is under way; the Meetings pane shows its progress and
@@ -749,7 +751,7 @@ meeting-final-pending  deleting a meeting that is waiting for its final transcri
                        (Hex quit during it; the next launch finishes it)
 meeting-not-finished   `meeting-retranscribe` on a meeting neither finished nor failed,
                        or `meeting-restore-transcript` on one not finished
-meeting-audio-gone     `meeting-retranscribe` on a meeting whose WAV tracks are gone
+meeting-audio-gone     `meeting-retranscribe` on a meeting whose audio tracks are gone
 no-previous-transcript `meeting-restore-transcript` with nothing replaced to restore
 not-running            `meeting-retranscribe-cancel` with no run for that meeting
 unknown-model          no such model id (`hex model list`)
@@ -910,6 +912,15 @@ support this lab.
   transcript, notes, summary, and Markdown stay; a meeting whose final
   transcript is missing keeps its WAVs. `none` follows
   `meetings.retention`.
+- `labs.compress_meeting_audio` (Labs › Compress meeting audio) re-encodes a
+  finished meeting's WAV tracks in the background, never while a meeting
+  records, as `labs.meeting_audio_format`: `flac` (16-bit, the default; a
+  track that peaks past full scale is scaled down rather than clipped),
+  `opus_32`, or `opus_24` (Ogg Opus at 32 or 24 kb/s). Each copy must decode
+  to exactly the WAV's sample count before the manifest names it
+  (`system.flac`, `microphone.opus`) and the WAV is removed; meetings
+  recorded earlier are converted too. Audio already compressed stays as it
+  is when the lab is turned off or the format changes.
 - `transcription.model` and `transcription.language` are read-only here: use
   `hex model use`. `transcription_recents` and `meetings.calendar.connected`
   are read-only (connecting a calendar asks macOS for access from Settings).

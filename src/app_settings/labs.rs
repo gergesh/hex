@@ -2,103 +2,9 @@
 
 use super::*;
 
-/// How the Caps Lock light shows while a capture records (Labs › Caps Lock
-/// dictation, macOS).
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum CapsLockLight {
-    /// On for the whole recording.
-    #[default]
-    Steady,
-    /// On and off every 700 ms while recording, slower than the
-    /// transcribing blink.
-    SlowBlink,
-}
+mod choices;
 
-impl CapsLockLight {
-    /// Every choice, in the order the window shows them.
-    pub const ALL: [Self; 2] = [Self::Steady, Self::SlowBlink];
-
-    /// The English label the window shows.
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Steady => "Steady",
-            Self::SlowBlink => "Slow blink",
-        }
-    }
-}
-
-/// How a normal dictation's text is written (Labs › Dictation style): the
-/// iPhone app's four styles. Every choice is punctuation and case rules
-/// only, with no model.
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum DictationStyle {
-    /// Full sentences: fillers trimmed, each sentence capitalized and
-    /// ended, and informal English contractions written out.
-    #[default]
-    Polished,
-    /// Texting: sentences may start lowercase, "I" is "i", an opening
-    /// interjection loses its comma, and a short message its final period.
-    Casual,
-    /// Concise lines, with a list when several items are said.
-    Notes,
-    /// Exactly as the speech model wrote it.
-    Verbatim,
-}
-
-impl DictationStyle {
-    /// Every choice, in the order the window shows them.
-    pub const ALL: [Self; 4] = [Self::Polished, Self::Casual, Self::Notes, Self::Verbatim];
-
-    /// The English label the window shows.
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::Polished => "Polished",
-            Self::Casual => "Casual",
-            Self::Notes => "Notes",
-            Self::Verbatim => "Verbatim",
-        }
-    }
-
-    /// What the choice does, in one line under the label.
-    pub const fn hint(self) -> &'static str {
-        match self {
-            Self::Polished => "Full sentences, fillers trimmed",
-            Self::Casual => "Texting: lowercase start, no final period",
-            Self::Notes => "Short lines, a list for several items",
-            Self::Verbatim => "Exact words from the model",
-        }
-    }
-}
-
-/// The main window's appearance: the OS's, or one forced on it (Labs ›
-/// Appearance).
-#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum AppearanceTheme {
-    /// Follow the OS.
-    #[default]
-    System,
-    /// Always light, whatever the OS shows.
-    Light,
-    /// Always dark, whatever the OS shows.
-    Dark,
-}
-
-impl AppearanceTheme {
-    /// Every choice, in the order the window shows them.
-    pub const ALL: [Self; 3] = [Self::System, Self::Light, Self::Dark];
-
-    /// The English label the window shows.
-    pub const fn name(self) -> &'static str {
-        match self {
-            Self::System => "System",
-            Self::Light => "Light mode",
-            Self::Dark => "Dark mode",
-        }
-    }
-}
+pub use choices::{AppearanceTheme, CapsLockLight, DictationStyle, MeetingAudioFormat};
 
 /// The `labs` switches (`crate::labs`), each off by default; older Labs features keep their own keys, and retired switches (`labs.enabled`, `labs.playground`, `labs.collapsible_meeting_sections`, `labs.meeting_platform_icons`, `labs.transcribe_files`, `labs.restore_shortcut_default`, `labs.yearly_stats`, `labs.dictate_while_annotating`, `labs.cleanup_tagger`, `labs.cleanup_tagger_v2`, `labs.screen_vocabulary`, `labs.learn_from_corrections`, `labs.live_chapters`, `labs.meeting_import`, `labs.transcript_edits`, `labs.meeting_speaker_names`, `labs.failure_notices`, `labs.confirm_long_cancels`, `labs.meeting_indicator_display`, `labs.calendar_bulk_select`, `labs.paste_last_picker`, and the earlier graduated meeting labs) are ignored.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -362,6 +268,12 @@ pub struct LabsSettings {
     /// language, keeping the old transcript (every OS; Labs › Transcribe
     /// meetings again).
     pub meeting_retranscribe: bool,
+    /// Finished meetings' WAV tracks are re-encoded in the background as
+    /// `meeting_audio_format`, and the WAVs removed once the copy decodes
+    /// (every OS; Labs › Compress meeting audio).
+    pub compress_meeting_audio: bool,
+    /// What they are re-encoded as while `compress_meeting_audio` is on.
+    pub meeting_audio_format: MeetingAudioFormat,
     /// Cluster remote speakers by voice in meeting transcripts and imported
     /// audio as Speaker 1, Speaker 2, and so on, using ephemeral in-RAM
     /// embeddings that never touch disk (every OS; Labs › Speaker diarization).
@@ -781,6 +693,8 @@ impl Default for LabsSettings {
             meeting_lifecycle_events: false,
             meeting_tags: false,
             meeting_retranscribe: false,
+            compress_meeting_audio: false,
+            meeting_audio_format: MeetingAudioFormat::Flac,
             speaker_diarization: false,
             meeting_audio_source: false,
             meeting_audio_source_choice: crate::meeting::audio_source::SourceChoice::All,

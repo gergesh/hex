@@ -1289,6 +1289,19 @@
       ],
       "summary": "On Auto, transcribe only in the languages you choose, so a short clip never comes out in a language you don't speak",
       "title": "Only my languages"
+    },
+    {
+      "added": "2026-12-14",
+      "group": "meetings",
+      "groupTitle": "Meetings",
+      "id": "compress-meeting-audio",
+      "oses": [
+        "macos",
+        "windows",
+        "linux"
+      ],
+      "summary": "Keep finished meetings' audio as FLAC or Opus instead of WAV, so it takes a fraction of the space",
+      "title": "Compress meeting audio"
     }
   ]
 }

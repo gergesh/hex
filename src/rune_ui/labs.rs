@@ -652,6 +652,7 @@ fn rows(ui: &Ui) -> Vec<Row> {
         rows.push(row(Feature::MeetingLifecycleEvents, None));
         rows.push(row(Feature::MeetingTags, None));
         rows.push(row(Feature::MeetingRetranscribe, None));
+        rows.push(row(Feature::CompressMeetingAudio, None));
         rows.push(row(Feature::SpeakerDiarization, None));
     }
     rows.push(row(Feature::VocabularyFiles, Some(&BOOK)));
@@ -1187,6 +1188,20 @@ fn extras(ui: &Ui, p: Paint, entry: &Row, layer: &mut Vec<El>) -> Option<El> {
                 )
                 .child(dictation_style_choice(ui, p, layer)),
         ),
+        Lab::Feature(Feature::CompressMeetingAudio) => Some(
+            row()
+                .key("meeting-audio-format-row")
+                .gap(8.0)
+                .center_y()
+                .flex_wrap()
+                .child(
+                    text(tr("Format"))
+                        .key("label")
+                        .font(controls::DESCRIPTION)
+                        .color(p.muted()),
+                )
+                .child(meeting_audio_format_choice(ui, p, layer)),
+        ),
         // Wayland reports no file drags, so its card offers the file dialog.
         Lab::Feature(Feature::DropTranscribe) => Some(super::drop_transcribe::card(p)),
         #[cfg(all(target_os = "macos", hex_capture))]
@@ -1240,6 +1255,35 @@ fn dictation_style_choice(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
         |ui, index| {
             let style = DictationStyle::ALL[index];
             ui.update(|settings| settings.labs.dictation_style_choice = style);
+        },
+        layer,
+    )
+}
+
+/// What finished meetings' audio is re-encoded as. Three labels with
+/// bitrates don't fit a segmented control on a half-width card in every
+/// language, so the choice opens in a menu, as Dictation style's does.
+fn meeting_audio_format_choice(ui: &Ui, p: Paint, layer: &mut Vec<El>) -> El {
+    use crate::app_settings::MeetingAudioFormat;
+    let labels: Vec<String> = MeetingAudioFormat::ALL
+        .iter()
+        .map(|format| tr(format.name()).to_owned())
+        .collect();
+    let selected = MeetingAudioFormat::ALL
+        .iter()
+        .position(|format| *format == ui.settings.labs.meeting_audio_format)
+        .unwrap_or(0);
+    super::general::quiet_select(
+        ui,
+        p,
+        super::Menu::Pick("meeting-audio-format"),
+        "meeting-audio-format-choice".to_owned(),
+        tr("Format"),
+        labels,
+        selected,
+        |ui, index| {
+            let format = MeetingAudioFormat::ALL[index];
+            ui.update(|settings| settings.labs.meeting_audio_format = format);
         },
         layer,
     )

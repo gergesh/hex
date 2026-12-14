@@ -123,6 +123,7 @@ impl Feature {
             Self::MeetingLifecycleEvents => "Meeting events for other apps",
             Self::MeetingTags => "Meeting tags",
             Self::MeetingRetranscribe => "Transcribe meetings again",
+            Self::CompressMeetingAudio => "Compress meeting audio",
             Self::SpeakerDiarization => "Speaker diarization",
             Self::HorizonTyping => "Type into Omnissa Horizon",
             Self::VocabularySpellings => "Misheard as for every model",
@@ -473,6 +474,9 @@ impl Feature {
             }
             Self::MeetingRetranscribe => {
                 "Run a finished meeting's saved audio again in another language, keeping the old transcript to restore"
+            }
+            Self::CompressMeetingAudio => {
+                "Keep finished meetings' audio as FLAC or Opus instead of WAV, so it takes a fraction of the space"
             }
             Self::SpeakerDiarization => {
                 "Tell remote speakers apart by voice in meeting transcripts as Speaker 1, Speaker 2, and so on, matched on this device"

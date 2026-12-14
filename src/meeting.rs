@@ -28,6 +28,7 @@ pub(crate) mod audio_source;
 mod capture;
 mod chapters;
 mod chunk_level;
+pub(crate) mod compress;
 #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
 pub(crate) mod detection;
 #[cfg(target_os = "linux")]

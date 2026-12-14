@@ -19,7 +19,7 @@ use std::sync::{LazyLock, Mutex, RwLock};
 
 use crate::app_settings::{
     AppSettings, AppearanceTheme, CapsLockLight, DictationStyle, HUD_BOTTOM_GAP_DEFAULT,
-    HUD_BOTTOM_GAP_MAX, LabsSettings,
+    HUD_BOTTOM_GAP_MAX, LabsSettings, MeetingAudioFormat,
 };
 
 mod card;
@@ -210,6 +210,11 @@ static CLIPBOARD_PHRASE_TEXT: LazyLock<RwLock<String>> =
 static DICTATION_STYLE_CHOICE: LazyLock<RwLock<DictationStyle>> =
     LazyLock::new(|| RwLock::new(DictationStyle::Polished));
 
+/// What finished meetings' WAV tracks are re-encoded as, read only while
+/// `Feature::CompressMeetingAudio` is on.
+static MEETING_AUDIO_FORMAT: LazyLock<RwLock<MeetingAudioFormat>> =
+    LazyLock::new(|| RwLock::new(MeetingAudioFormat::Flac));
+
 /// The app or output a meeting's computer audio records, read only while
 /// `Feature::MeetingAudioSource` is on.
 static MEETING_AUDIO_SOURCE_CHOICE: LazyLock<RwLock<crate::meeting::audio_source::SourceChoice>> =
@@ -370,6 +375,9 @@ fn store_all(settings: &LabsSettings) {
     SIGNATURE_SAME_LINE.store(settings.signature_same_line, Ordering::Release);
     store_clipboard_phrase_text(&settings.clipboard_phrase_text);
     store_dictation_style_choice(settings.dictation_style_choice);
+    *MEETING_AUDIO_FORMAT
+        .write()
+        .unwrap_or_else(|error| error.into_inner()) = settings.meeting_audio_format;
     store_meeting_audio_source_choice(settings.meeting_audio_source_choice.clone());
     store_meeting_radar_terms(&settings.meeting_radar_terms);
     *BACKUP_MICROPHONE_DEVICE

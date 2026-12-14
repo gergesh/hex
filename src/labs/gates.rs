@@ -79,6 +79,18 @@ pub fn meeting_retranscribe() -> bool {
     feature_on(Feature::MeetingRetranscribe)
 }
 
+/// Labs › Compress meeting audio: what finished meetings' WAV tracks are
+/// re-encoded as, or None while the lab is off (every OS; read as each
+/// background conversion pass starts). Reading audio already compressed
+/// never depends on it.
+pub fn compress_meeting_audio() -> Option<crate::app_settings::MeetingAudioFormat> {
+    feature_on(Feature::CompressMeetingAudio).then(|| {
+        *MEETING_AUDIO_FORMAT
+            .read()
+            .unwrap_or_else(|error| error.into_inner())
+    })
+}
+
 /// Labs › Speaker diarization: cluster remote voices on `system.wav` into
 /// ephemeral per-meeting `Speaker 1`, `Speaker 2`, … turns when no
 /// higher-priority call-app adapter already named them (every OS; read at

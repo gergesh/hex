@@ -374,9 +374,12 @@ fn run(
     cancel: &AtomicBool,
 ) -> Result<MeetingManifest> {
     let manifest = read_manifest(directory)?;
+    // Compressed tracks (Labs › Compress meeting audio) are read back as
+    // WAVs until the speakers are named, then removed.
+    let restored = super::compress::Restored::new(directory, &manifest)?;
     let fresh = super::transcript::transcribe_again(
         directory,
-        &manifest,
+        restored.manifest(),
         selection,
         language.clone(),
         counters,
@@ -389,6 +392,7 @@ fn run(
     let mut named = manifest.clone();
     let entries =
         super::speakers::name_transcript_timed(directory, &mut named, fresh.entries, &fresh.words);
+    drop(restored);
     if manifest.status == MeetingStatus::Failed {
         manifest.transcript_language = language;
         manifest.speakers = named.speakers;

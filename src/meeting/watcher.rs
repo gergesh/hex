@@ -329,6 +329,7 @@ pub(crate) fn controller_loop(
     let mut browser = BrowserWatch::live();
     let mut pending_finals = PendingFinals::new();
     let mut expiry = MeetingExpiry::default();
+    let mut compression = meeting::compress::Schedule::default();
     tracing::info!("meeting watcher started");
 
     while !shutdown.load(Ordering::Relaxed) {
@@ -378,6 +379,7 @@ pub(crate) fn controller_loop(
         reminders.poll(enabled, recording.is_some(), &events);
         pending_finals.poll(enabled, recording.is_some(), &events);
         expiry.poll();
+        compression.poll(recording.is_some());
 
         // Meetings off: detection never runs, so a remembered switch must not
         // outlive the setting and start a call when it comes back.
@@ -436,7 +438,7 @@ pub(crate) fn controller_loop(
         let wait = if enabled || recording.is_some() || importing.is_some() {
             Duration::from_millis(500)
         } else {
-            expiry.next_due()
+            expiry.next_due().min(compression.next_due())
         };
         wait_for_tick(wait, shutdown);
     }

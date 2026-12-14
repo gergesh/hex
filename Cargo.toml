@@ -80,6 +80,9 @@ cpal = "0.18.2"
 ctrlc = "3.5.2"
 dirs = "7.0.0"
 ferrous-opencc = "0.4.0"
+# Labs › Compress meeting audio's FLAC encoder (`meeting/compress.rs`); pure
+# Rust, decoded back through `symphonia`.
+flacenc = { version = "0.5.1", default-features = false }
 # Inflates the cleanup tagger's model archive (`dictation/cleanup/archive.rs`).
 # Already in Cargo.lock through `png`, so it adds no crate.
 flate2 = "1.1.10"
@@ -92,6 +95,10 @@ oxc_ast = "0.156.0"
 oxc_ast_visit = "0.156.0"
 oxc_parser = "0.156.0"
 opuscule = "0.2.2"
+# Labs › Compress meeting audio's Opus encoder and Ogg writer
+# (`meeting/compress.rs`); pure Rust with no C build, decoded back through
+# `opuscule`.
+opus-pure = "0.2.6"
 oxc_span = "0.156.0"
 regex = "1.13.1"
 rquickjs = { version = "0.14.0", default-features = false, features = ["std", "loader"] }

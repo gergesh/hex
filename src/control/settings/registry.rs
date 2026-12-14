@@ -1088,6 +1088,16 @@ pub(super) const KEYS: &[Key] = &[
         "Labs: a finished meeting's saved audio can be transcribed again in another language, keeping the old transcript to restore (hex meetings retranscribe)",
     ),
     key(
+        "labs.compress_meeting_audio",
+        Kind::Bool,
+        "Labs: finished meetings' WAV tracks are re-encoded in the background as labs.meeting_audio_format, and the WAVs removed once the copy decodes",
+    ),
+    key(
+        "labs.meeting_audio_format",
+        Kind::Choice(&["flac", "opus_32", "opus_24"]),
+        "Labs: what labs.compress_meeting_audio re-encodes finished meetings' audio as: 16-bit FLAC, or Opus at 32 or 24 kb/s; flac by default",
+    ),
+    key(
         "labs.meeting_lifecycle_events",
         Kind::Bool,
         "Labs: hex status and /control also name a transcribing meeting's id, and GET /meetings/events?events=lifecycle also streams meeting.starting, started, stopping, transcribing, discarded, and failed (ids only)",
@@ -1392,6 +1402,8 @@ pub(super) const NEEDS: &[(&str, &str)] = &[
     ("labs.meeting_lifecycle_events", "meetings"),
     ("labs.meeting_tags", "meetings"),
     ("labs.meeting_retranscribe", "meetings"),
+    ("labs.compress_meeting_audio", "meetings"),
+    ("labs.meeting_audio_format", "meetings"),
     ("labs.speaker_diarization", "meetings"),
     ("labs.stop_any_call_recording", "meetings"),
     ("labs.meeting_api_status", "meetings"),

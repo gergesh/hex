@@ -128,6 +128,7 @@ pub(super) fn row_key(lab: super::Lab) -> &'static str {
         Feature::MeetingLifecycleEvents => "lab-meeting-lifecycle-events",
         Feature::MeetingTags => "lab-meeting-tags",
         Feature::MeetingRetranscribe => "lab-meeting-retranscribe",
+        Feature::CompressMeetingAudio => "lab-compress-meeting-audio",
         Feature::SpeakerDiarization => "lab-speaker-diarization",
         Feature::HorizonTyping => "lab-horizon-typing",
         Feature::VocabularySpellings => "lab-vocabulary-spellings",
